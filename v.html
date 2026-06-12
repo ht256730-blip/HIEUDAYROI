@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đại Dương Kỷ Ức</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@400;500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#0a192f;         /* xanh biển sâu */
+      --sea:#0b3a63;         /* xanh biển */
+      --aqua:#19c6c9;        /* xanh aqua */
+      --sand:#f3e2b6;        /* vàng cát */
+      --foam:rgba(255,255,255,.75);
+      --glass:rgba(255,255,255,.10);
+      --glass2:rgba(255,255,255,.18);
+      --ink:rgba(255,255,255,.92);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, Montserrat, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1000px 800px at 50% 20%, #102b55 0%, var(--bg0) 55%, #061224 100%);
+      color: var(--ink);
+      overflow:hidden;
+    }
+
+    /* Shared layout */
+    .screen{
+      position:absolute;
+      inset:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .7s ease;
+    }
+    .screen.is-active{
+      opacity:1;
+      pointer-events:auto;
+    }
+
+    /* Ocean wave background (SVG-based) */
+    .waves{
+      position:absolute;
+      left:0; right:0; bottom:-2px;
+      height:36vh;
+      pointer-events:none;
+      opacity:.95;
+      filter:saturate(1.05);
+    }
+    .waves svg{width:100%; height:100%}
+
+    .wave-layer {
+      animation: waveMove 6s linear infinite;
+      transform-origin:center;
+    }
+    .wave-layer.l2{animation-duration:8.5s; opacity:.85}
+    .wave-layer.l3{animation-duration:11s; opacity:.65}
+
+    @keyframes waveMove{
+      0%{transform:translateX(0)}
+      100%{transform:translateX(-10%)}
+    }
+
+    /* Intro bubbles */
+    .bubble-layer{
+      position:absolute;
+      inset:0;
+      overflow:hidden;
+      pointer-events:none;
+    }
+    .bubble{
+      position:absolute;
+      bottom:-20px;
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.85), rgba(255,255,255,.10) 60%, rgba(25,198,201,.35) 100%);
+      border:1px solid rgba(255,255,255,.22);
+      opacity:.9;
+      animation: bubbleUp var(--dur) ease-in forwards;
+      filter: blur(.1px);
+    }
+    @keyframes bubbleUp{
+      0%{transform:translateY(0) scale(.9); opacity:0}
+      10%{opacity:.95}
+      100%{transform:translateY(-120vh) scale(1.25); opacity:0}
+    }
+
+    /* Text fade */
+    .fade-in{
+      opacity:0;
+      transform:translateY(8px);
+      animation: introFadeIn 1.2s ease forwards;
+    }
+    @keyframes introFadeIn{
+      to{opacity:1; transform:translateY(0)}
+    }
+
+    .intro-subtle{
+      max-width:820px;
+      text-align:center;
+      line-height:1.6;
+      font-size: clamp(16px, 3.3vw, 22px);
+      font-family: "Playfair Display", serif;
+      color: rgba(255,255,255,.92);
+      text-shadow: 0 10px 40px rgba(0,0,0,.25);
+    }
+
+    /* Button */
+    .btn{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      position:relative;
+      padding:14px 22px;
+      border-radius:999px;
+      background: linear-gradient(180deg, rgba(25,198,201,.95), rgba(10,137,142,.92));
+      color:#06202a;
+      font-weight:700;
+      letter-spacing:.2px;
+      box-shadow:
+        0 18px 55px rgba(0,0,0,.35),
+        0 0 0 1px rgba(255,255,255,.18) inset;
+      transform: translateY(0);
+      transition: transform .18s ease, filter .18s ease;
+      margin-top:18px;
+    }
+    .btn:hover{transform: translateY(-2px); filter: brightness(1.03)}
+    .btn:active{transform: translateY(0)}
+
+    /* Glass panel */
+    .glass{
+      width:min(560px, 92vw);
+      background: linear-gradient(180deg, var(--glass), rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:24px;
+      box-shadow: 0 25px 80px rgba(0,0,0,.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding:22px;
+    }
+    .glass h2{
+      margin:0 0 10px;
+      font-size: 18px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .glass p{
+      margin:0 0 16px;
+      color: rgba(255,255,255,.82);
+      line-height:1.5;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-bottom:16px;
+    }
+    input[type="text"]{
+      width:100%;
+      padding:14px 14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.95);
+      outline:none;
+      font-size:16px;
+    }
+    input::placeholder{color: rgba(255,255,255,.55)}
+    input:focus{
+      border-color: rgba(25,198,201,.55);
+      box-shadow: 0 0 0 4px rgba(25,198,201,.16);
+    }
+
+    .ghost-btn{
+      width:100%;
+      padding:14px 18px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.92);
+      font-weight:700;
+      cursor:pointer;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .ghost-btn:hover{transform: translateY(-2px); background: rgba(255,255,255,.11)}
+    .ghost-btn:active{transform: translateY(0)}
+
+    /* Invitation card */
+    .card{
+      width:min(980px, 95vw);
+      border-radius:26px;
+      padding:22px;
+      position:relative;
+      overflow:hidden;
+      background:
+        radial-gradient(900px 600px at 20% 10%, rgba(25,198,201,.35), transparent 55%),
+        radial-gradient(700px 500px at 80% 0%, rgba(243,226,182,.45), transparent 52%),
+        linear-gradient(180deg, rgba(25,198,201,.18), rgba(10,25,47,.25) 45%, rgba(243,226,182,.14));
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow: 0 40px 120px rgba(0,0,0,.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .card:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(circle at 15% 25%, rgba(25,198,201,.18), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(243,226,182,.20), transparent 45%),
+        radial-gradient(circle at 70% 80%, rgba(255,255,255,.10), transparent 45%);
+      pointer-events:none;
+    }
+
+    .card-inner{position:relative; z-index:1;}
+
+    .card-header{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      align-items:center;
+      text-align:center;
+      margin-bottom:14px;
+    }
+    .card-title{
+      font-family: "Playfair Display", serif;
+      font-size: clamp(28px, 5vw, 46px);
+      margin:0;
+      letter-spacing:.5px;
+    }
+    .card-sub{
+      margin:0;
+      color: rgba(255,255,255,.82);
+      font-weight:600;
+      letter-spacing:.2px;
+    }
+
+    .card-content{
+      margin:16px auto 6px;
+      width:min(760px, 100%);
+      line-height:1.7;
+      font-size: clamp(14px, 2.4vw, 16.5px);
+      color: rgba(255,255,255,.92);
+      text-shadow: 0 10px 30px rgba(0,0,0,.12);
+      font-weight:500;
+    }
+
+    .tag-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin:12px 0 18px;
+      justify-content:center;
+    }
+    .tag{
+      padding:10px 14px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.16);
+      color: rgba(255,255,255,.9);
+      font-weight:700;
+    }
+
+    .card table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+    }
+    .card td{
+      padding:10px 0;
+      vertical-align:top;
+      color: rgba(255,255,255,.92);
+      font-weight:600;
+    }
+    .label{
+      width:220px;
+      color: rgba(255,255,255,.78);
+      font-weight:800;
+    }
+
+    .note{
+      margin-top:12px;
+      color: rgba(255,255,255,.86);
+      font-weight:600;
+      text-align:center;
+    }
+
+    /* Minimal decor icons */
+    .decor{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      opacity:.9;
+      z-index:0;
+    }
+    .decor .d1{left:22px; top:70px; transform:rotate(-10deg)}
+    .decor .d2{right:26px; top:120px; transform:rotate(12deg)}
+    .decor .d3{left:50%; bottom:-10px; transform:translateX(-50%)}
+
+    .decor svg{width:90px; height:90px; opacity:.85}
+
+    /* Toast / effects */
+    .confetti-layer{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      opacity:0;
+    }
+    .confetti-layer.is-show{opacity:1}
+    .spark{
+      position:absolute;
+      left:50%;
+      top:55%;
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(25,198,201,.35));
+      transform: translate(-50%,-50%);
+      animation: sparkPop 900ms ease-out forwards;
+      filter: saturate(1.1);
+    }
+    @keyframes sparkPop{
+      0%{opacity:0; transform: translate(-50%,-50%) scale(.6)}
+      20%{opacity:1}
+      100%{opacity:0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.6)}
+    }
+
+    .sr-only{
+      position:absolute;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
+
+    /* Small-screen tuning */
+    @media (max-width:420px){
+      .glass{padding:18px}
+      .card{padding:16px}
+      .card-content{width:92vw}
+    }
+  </style>
+</head>
+<body>
+  <!-- Intro Screen -->
+  <section class="screen is-active" id="screen-intro" aria-label="Màn hình mở đầu">
+    <div class="bubble-layer" id="bubble-layer"></div>
+
+    <div class="waves" style="opacity:.25; height:28vh">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="seaGrad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#19c6c9" stop-opacity="0.35" />
+            <stop offset="1" stop-color="#0b3a63" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path class="wave-layer l1" fill="url(#seaGrad)" d="M0,224L48,229.3C96,235,192,245,288,250.7C384,256,480,256,576,240C672,224,768,192,864,186.7C960,181,1056,203,1152,213.3C1248,224,1344,224,1392,224L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+      </svg>
+    </div>
+
+    <div class="intro-subtle fade-in" id="intro-text">
+      Giữa đại dương thanh xuân bao la, mỗi chúng ta là một giọt nước lấp lánh...
+    </div>
+
+    <button class="btn" id="btn-explore" style="display:none;">
+      Khám phá hải trình
+    </button>
+  </section>
+
+  <!-- Name Prompt Screen -->
+  <section class="screen" id="screen-name" aria-label="Hộp thoại nhập tên">
+    <div class="waves">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="wave1" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#19c6c9" stop-opacity="0.35" />
+            <stop offset="1" stop-color="#0b3a63" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="wave2" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#19c6c9" stop-opacity="0.22" />
+            <stop offset="1" stop-color="#0b3a63" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="wave3" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#f3e2b6" stop-opacity="0.16" />
+            <stop offset="1" stop-color="#0b3a63" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path class="wave-layer l1" fill="url(#wave1)" d="M0,224L60,213.3C120,203,240,181,360,186.7C480,192,600,224,720,224C840,224,960,192,1080,170.7C1200,149,1320,139,1380,133.3L1440,128L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z"></path>
+        <path class="wave-layer l2" fill="url(#wave2)" d="M0,250L48,250.7C96,251,192,253,288,240C384,227,480,199,576,197.3C672,195,768,219,864,229.3C960,240,1056,237,1152,224C1248,211,1344,187,1392,174.7L1440,162L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+        <path class="wave-layer l3" fill="url(#wave3)" d="M0,268L72,261.3C144,255,288,243,432,224C576,205,720,179,864,170.7C1008,162,1152,171,1296,181.3C1440,192,1584,203,1656,208L1728,214L1728,320L1656,320C1584,320,1440,320,1296,320C1152,320,1008,320,864,320C720,320,576,320,432,320C288,320,144,320,72,320L0,320Z" transform="translate(-1440,0)"></path>
+      </svg>
+    </div>
+
+    <div class="glass" role="form" aria-labelledby="name-title">
+      <h2 id="name-title">Trước khi bước lên boong tàu...</h2>
+      <p>Trước khi bước lên boong tàu, hãy cho tụi mình biết tên của bạn là gì nhé?</p>
+
+      <div class="field">
+        <label class="sr-only" for="visitor-name-input">Tên của bạn</label>
+        <input
+          id="visitor-name-input"
+          type="text"
+          inputmode="text"
+          autocomplete="name"
+          placeholder="Tên của bạn..."
+          maxlength="40"
+        />
+      </div>
+
+      <button class="ghost-btn" id="btn-invite">Nhận thiệp mời</button>
+    </div>
+
+    <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+  </section>
+
+  <!-- Main Invitation Screen -->
+  <section class="screen" id="screen-card" aria-label="Thiệp mời">
+    <div class="waves" style="opacity:.45; height:28vh">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="waveMain" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#19c6c9" stop-opacity="0.30" />
+            <stop offset="1" stop-color="#0b3a63" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path class="wave-layer l1" fill="url(#waveMain)" d="M0,220L60,224C120,228,240,236,360,240C480,244,600,244,720,234.7C840,225,960,205,1080,186.7C1200,168,1320,152,1380,144L1440,136L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z"></path>
+      </svg>
+    </div>
+
+    <div class="card" role="article" aria-label="Thiệp mời Đại Dương Kỷ Ức">
+      <div class="decor" aria-hidden="true">
+        <!-- shell -->
+        <div class="d1">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 10C30 15 18 32 18 50C18 70 30 88 50 92C70 88 82 70 82 50C82 32 70 15 50 10Z" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+            <path d="M50 18C35 22 26 36 26 50C26 66 35 80 50 84" stroke="rgba(25,198,201,.55)" stroke-width="2"/>
+            <path d="M50 18C65 22 74 36 74 50C74 66 65 80 50 84" stroke="rgba(243,226,182,.55)" stroke-width="2"/>
+          </svg>
+        </div>
+        <!-- anchor -->
+        <div class="d2">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="55" cy="20" r="6" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+            <path d="M55 26V45" stroke="rgba(25,198,201,.55)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M26 50C30 38 40 30 50 30C60 30 70 38 74 50" stroke="rgba(243,226,182,.55)" stroke-width="2"/>
+            <path d="M40 54L30 74H50L40 54Z" fill="rgba(255,255,255,.10)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+            <path d="M60 54L50 74H70L60 54Z" fill="rgba(255,255,255,.10)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+            <path d="M50 45L50 82" stroke="rgba(25,198,201,.55)" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>
+          </svg>
+        </div>
+        <!-- coral -->
+        <div class="d3">
+          <svg viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M70 95C68 70 80 64 88 50C94 40 90 28 80 24C70 20 65 30 62 40C58 53 48 55 45 62C40 73 52 80 56 95" stroke="rgba(255,255,255,.30)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M70 88C70 76 64 70 58 63" stroke="rgba(25,198,201,.55)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M78 84C82 74 95 70 103 62" stroke="rgba(243,226,182,.55)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card-inner">
+        <div class="card-header">
+          <h1 class="card-title">🌊 THIỆP MỜI KỈ YẾU </h1>
+          <div class="card-sub">CHUYẾN HẢI TRÌNH THANH XUÂN</div>
+          <div class="tag-row">
+            <div class="tag" style="font-family: 'Brush Script MT', 'Segoe Script', 'Pacifico', cursive; font-size: clamp(22px, 3vw, 34px); letter-spacing: .5px; font-weight: 700; padding: 14px 18px; background: rgba(243,226,182,.14); border-color: rgba(243,226,182,.28); text-shadow: 0 10px 30px rgba(0,0,0,.25);">
+              TRUNG HIEU
+            </div>
+            <div class="tag">Niên khóa: 2023 - 2026</div>
+          </div>
+        </div>
+
+        <div class="card-content">
+          <p style="margin:0 0 10px;">
+            <b>Thân gửi:</b> <span id="visitor-name"></span> - không biết ngày 16-6 này you có rảnh không,bớt chút thời gian qua trường chụp với mình 1 tấm nha!!!.
+          </p>
+
+          <p style="margin:0 0 14px;">
+            Ba năm học cấp 3 giống như một đại dương bao la, và đôi khi mỗi chúng ta là 1 ngọn sóng.
+            Trước khi mỗi người rẽ hướng sang những vùng biển mới, hãy cùng nhau lưu lại những khoảnh khắc rực rỡ nhất nhé!
+          </p>
+
+          <p style="margin:0 0 6px; font-weight:900;">📍 LỊCH LÊN SÓNG NÈ!!!</p>
+          <table>
+            <tr>
+              <td class="label">⏰ Thời gian</td>
+              <td><b>[16/06/2008]</b> (Bắt đầu từ: <b>7h30' ==> 9h</b>)</td>
+            </tr>
+            <tr>
+              <td class="label">🏫 Địa điểm tập trung</td>
+              <td><b>[THPT NÔNG CỐNG III]</b></td>
+            </tr>
+            <tr>
+              
+        </div>
+       
+      </div><p class="note">
+            “Sự hiện diện của bạn chính là ngọn hải đăng làm cho ngày kỷ yếu của tụi mình thêm tỏa sáng. Hẹn gặp bạn trên tàu nhé! Cảm ơn bạn rất nhiều vì đã dành thời gian cho tụi mình.”
+          </p>
+    </div>
+  </section>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const screenIntro = $("screen-intro");
+    const screenName = $("screen-name");
+    const screenCard = $("screen-card");
+
+    const btnExplore = $("btn-explore");
+    const introText = $("intro-text");
+
+    const inputName = $("visitor-name-input");
+    const btnInvite = $("btn-invite");
+
+    const nameSpan = $("visitor-name");
+
+    const bubbleLayer = $("bubble-layer");
+    const confettiLayer = $("confetti");
+
+    let userName = "";
+
+    function setActive(screen) {
+      screenIntro.classList.toggle("is-active", screen === "intro");
+      screenName.classList.toggle("is-active", screen === "name");
+      screenCard.classList.toggle("is-active", screen === "card");
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","<")
+        .replaceAll(">",">")
+        .replaceAll('"','"')
+        .replaceAll("'","&#039;");
+    }
+
+    // Create intro bubbles
+    function spawnBubbles() {
+      const count = 22;
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement("span");
+        b.className = "bubble";
+
+        const size = Math.random() * 14 + 6;
+        const left = Math.random() * 100;
+        const dur = Math.random() * 3.8 + 2.4;
+        const delay = Math.random() * 0.7;
+
+        b.style.width = size + "px";
+        b.style.height = size + "px";
+        b.style.left = left + "%";
+        b.style.setProperty("--dur", dur + "s");
+        b.style.animationDelay = delay + "s";
+
+        bubbleLayer.appendChild(b);
+      }
+
+      // Cleanup after one cycle
+      setTimeout(() => {
+        bubbleLayer.innerHTML = "";
+      }, 8000);
+    }
+
+    // After 3 seconds: fade out text, show button
+    function runIntroFlow() {
+      spawnBubbles();
+      setTimeout(() => {
+        introText.style.transition = "opacity .5s ease, transform .5s ease";
+        introText.style.opacity = "0";
+        introText.style.transform = "translateY(-8px)";
+        btnExplore.style.display = "inline-flex";
+        btnExplore.style.animation = "none";
+      }, 3000);
+    }
+
+    function showConfettiWater() {
+      confettiLayer.innerHTML = "";
+      confettiLayer.classList.add("is-show");
+
+      const pieces = 26;
+      for (let i = 0; i < pieces; i++) {
+        const s = document.createElement("span");
+        s.className = "spark";
+
+        const ang = (Math.PI * 2) * (i / pieces) + (Math.random() * 0.4 - 0.2);
+        const radiusX = 80 + Math.random() * 70;
+        const radiusY = -80 - Math.random() * 110;
+        const dx = Math.cos(ang) * radiusX;
+        const dy = Math.sin(ang) * radiusY;
+
+        const extraDelay = Math.random() * 80;
+        const dur = 700 + Math.random() * 250;
+
+        s.style.setProperty("--dx", dx + "px");
+        s.style.setProperty("--dy", dy + "px");
+        s.style.animationDuration = dur + "ms";
+        s.style.animationDelay = extraDelay + "ms";
+
+        confettiLayer.appendChild(s);
+      }
+
+      setTimeout(() => {
+        confettiLayer.classList.remove("is-show");
+      }, 1100);
+    }
+
+    function goToName() {
+      setActive("name");
+      setTimeout(() => inputName.focus(), 250);
+    }
+
+    function goToCard() {
+      setActive("card");
+    }
+
+    // Intro button
+    btnExplore.addEventListener("click", () => {
+      goToName();
+      // Re-run bubbles subtle as entering
+      spawnBubbles();
+    });
+
+    // Invite button
+    btnInvite.addEventListener("click", () => {
+      const raw = (inputName.value || "").trim();
+      if (!raw) {
+        inputName.focus();
+        inputName.style.boxShadow = "0 0 0 4px rgba(255, 90, 120, .18)";
+        setTimeout(() => inputName.style.boxShadow = "", 400);
+        return;
+      }
+
+      userName = raw;
+      localStorage.setItem("visitorName", userName);
+
+      nameSpan.textContent = userName;
+      showConfettiWater();
+      // transition
+      setTimeout(() => {
+        goToCard();
+      }, 450);
+    });
+
+    // Press Enter to submit
+    inputName.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") btnInvite.click();
+    });
+
+    // Initial
+    runIntroFlow();
+
+    // If user already has name in localStorage, allow quick return to card
+    const stored = localStorage.getItem("visitorName");
+    if (stored) {
+      // Keep intro flow as first load; don't auto-skip.
+      // But prefill name screen for convenience.
+      inputName.value = stored;
+      nameSpan.textContent = stored;
+    }
+  </script>
+</body>
+</html>
+
